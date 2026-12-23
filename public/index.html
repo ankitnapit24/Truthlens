@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TruthLens — Check if News is True</title>
+  <meta name="description" content="Simple, free tool to check if a news message, photo or spoken claim is true in English and Hindi." />
+  <link rel="icon" type="image/svg+xml" href="/assets/icons/logo.svg" />
+
+  <!-- Readable fonts for English and Devanagari (Hindi) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/animations.css" />
+  <link rel="stylesheet" href="/css/responsive.css" />
+
+  <!-- PDF Export Libraries -->
+  <script defer src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+</head>
+<body>
+  <!-- Clean Minimal Header -->
+  <header class="navbar" id="navbar">
+    <div class="container navbar-inner">
+      <a href="#home" class="brand" data-nav="home" aria-label="TruthLens Home">
+        <svg class="brand-logo" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <path d="M20 3L6 8.5V18.8C6 27.6 11.9 34.4 20 37C28.1 34.4 34 27.6 34 18.8V8.5L20 3Z" fill="#EFF6FF" stroke="#1A73E8" stroke-width="2.2" stroke-linejoin="round"/>
+          <circle cx="19" cy="19" r="5.8" stroke="#0F172A" stroke-width="1.9"/>
+          <path d="M16.4 19.1L18.2 20.9L21.9 17.1" stroke="#15803D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M23.6 23.6L26.5 26.5" stroke="#1A73E8" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+        <span class="brand-name">TruthLens</span>
+      </a>
+
+      <nav class="nav-links" id="navLinks" aria-label="Main navigation">
+        <button type="button" class="nav-link active" data-nav="home" data-i18n="navHome">Home</button>
+        <button type="button" class="nav-link" data-nav="history">
+          <span data-i18n="navHistory">History</span>
+          <span class="nav-count" id="navHistoryCount" hidden>0</span>
+        </button>
+        <button type="button" class="nav-link" data-nav="how-it-works" data-i18n="navHowItWorks">How It Works</button>
+      </nav>
+
+      <div class="nav-right">
+        <button type="button" class="lang-toggle-btn" id="langToggleBtn" aria-label="Switch language to Hindi">
+          <span class="icon-slot icon-sm" data-icon="globe"></span>
+          <span id="langToggleLabel">हिन्दी</span>
+        </button>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" data-i18n-aria="menuAria" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
+          <span class="icon-slot" data-icon="menu"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <!-- ================================================
+         VIEW 1: HOME
+         ================================================ -->
+    <section class="page-section active" id="section-home" data-section="home">
+      <div class="container container-narrow">
+        <!-- Simple Centered Heading -->
+        <div class="hero">
+          <h1 class="hero-title" data-i18n="heroTitle">Is this news true?</h1>
+          <p class="hero-subtitle" data-i18n="heroSubtitle">Type, speak or upload a photo to check the news.</p>
+          <button type="button" class="audio-help-btn" id="audioHelpBtn">
+            <span class="icon-slot icon-sm" id="audioHelpIcon" data-icon="volume2"></span>
+            <span id="audioHelpLabel" data-i18n="audioHelpBtn">Listen to instructions</span>
+          </button>
+        </div>
+
+        <!-- Three Large Familiar Input Buttons -->
+        <div class="input-mode-grid" role="tablist" aria-label="Choose how to enter news">
+          <button type="button" class="mode-btn active" role="tab" id="tab-text" aria-selected="true" aria-controls="panel-text" data-tab="text">
+            <span class="mode-icon icon-slot" data-icon="keyboard"></span>
+            <span class="mode-label" data-i18n="tabText">Type News</span>
+          </button>
+          <button type="button" class="mode-btn" role="tab" id="tab-image" aria-selected="false" aria-controls="panel-image" data-tab="image">
+            <span class="mode-icon icon-slot" data-icon="camera"></span>
+            <span class="mode-label" data-i18n="tabImage">Upload Photo</span>
+          </button>
+          <button type="button" class="mode-btn" role="tab" id="tab-voice" aria-selected="false" aria-controls="panel-voice" data-tab="voice">
+            <span class="mode-icon icon-slot" data-icon="mic"></span>
+            <span class="mode-label" data-i18n="tabVoice">Speak</span>
+          </button>
+        </div>
+
+        <!-- Main Input Box -->
+        <div class="surface-box" id="analyzerPanel">
+          <!-- TAB 1: TYPE NEWS -->
+          <div class="tab-panel active" id="panel-text" role="tabpanel" aria-labelledby="tab-text">
+            <label for="newsTextInput" class="sr-only" data-i18n="tabText">Type News</label>
+            <textarea
+              id="newsTextInput"
+              class="news-textarea"
+              rows="5"
+              maxlength="5000"
+              data-i18n-placeholder="textPlaceholder"
+              placeholder="Paste or type a news message, headline or WhatsApp forward here..."
+            ></textarea>
+            <div class="input-error" id="textInputError" role="alert" hidden></div>
+
+            <div class="input-meta-row">
+              <div class="counters">
+                <span id="charCount">0 / 5000</span>
+                <span aria-hidden="true">·</span>
+                <span id="wordCount">0 words</span>
+              </div>
+              <div class="utility-actions">
+                <button type="button" class="btn btn-light btn-sm" id="pasteTextBtn">
+                  <span class="icon-slot icon-sm" data-icon="clipboard"></span>
+                  <span data-i18n="pasteBtn">Paste</span>
+                </button>
+                <button type="button" class="btn btn-light btn-sm" id="clearTextBtn">
+                  <span class="icon-slot icon-sm" data-icon="trash"></span>
+                  <span data-i18n="clearBtn">Clear</span>
+                </button>
+              </div>
+            </div>
+
+            <button type="button" class="btn btn-primary btn-block btn-lg" id="analyzeTextBtn">
+              <span class="icon-slot" data-icon="search"></span>
+              <span data-i18n="checkBtn">Check News</span>
+            </button>
+          </div>
+
+          <!-- TAB 2: UPLOAD PHOTO -->
+          <div class="tab-panel" id="panel-image" role="tabpanel" aria-labelledby="tab-image" hidden>
+            <input type="file" id="imageFileInput" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" hidden />
+
+            <div class="dropzone" id="imageDropzone" tabindex="0" role="button" data-i18n-aria="browseBtn" aria-label="Choose Photo">
+              <div class="dropzone-icon">
+                <span class="icon-slot icon-lg" data-icon="camera"></span>
+              </div>
+              <p class="dropzone-title" data-i18n="imageDropTitle">Tap here to choose a photo</p>
+              <p class="dropzone-subtitle" data-i18n="imageDropSub">WhatsApp screenshot, news photo or poster (JPG, PNG, WEBP • max 5 MB)</p>
+              <div class="dropzone-actions">
+                <button type="button" class="btn btn-primary" id="browseImageBtn">
+                  <span class="icon-slot icon-sm" data-icon="folderOpen"></span>
+                  <span data-i18n="browseBtn">Choose Photo</span>
+                </button>
+                <button type="button" class="btn btn-light" id="pasteImageBtn">
+                  <span class="icon-slot icon-sm" data-icon="clipboard"></span>
+                  <span data-i18n="pasteImageBtn">Paste Photo</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="image-workspace" id="imageWorkspace" hidden>
+              <div class="image-preview-box">
+                <img id="imagePreview" alt="Uploaded photo preview" />
+                <div class="image-loading-overlay" id="imageScanOverlay" hidden>
+                  <span class="spinner" aria-hidden="true"></span>
+                  <span data-i18n="extractingLabel">Reading text from photo...</span>
+                </div>
+              </div>
+              <div class="image-file-meta">
+                <div class="file-info">
+                  <span class="file-name" id="imageFileName">photo.png</span>
+                  <span class="file-size" id="imageFileSize">0 KB</span>
+                </div>
+                <div class="utility-actions">
+                  <button type="button" class="btn btn-light btn-sm" id="replaceImageBtn">
+                    <span class="icon-slot icon-sm" data-icon="refresh"></span>
+                    <span data-i18n="replaceBtn">Change Photo</span>
+                  </button>
+                  <button type="button" class="btn btn-light btn-sm btn-danger-text" id="removeImageBtn">
+                    <span class="icon-slot icon-sm" data-icon="trash"></span>
+                    <span data-i18n="removeBtn">Remove</span>
+                  </button>
+                </div>
+              </div>
+
+              <label for="extractedTextInput" class="field-label" data-i18n="extractedLabel">Text found in photo (you can edit it)</label>
+              <textarea
+                id="extractedTextInput"
+                class="news-textarea textarea-compact"
+                rows="4"
+                maxlength="5000"
+                data-i18n-placeholder="extractedPlaceholder"
+                placeholder="Text from your photo will show here. You can also type it yourself."
+              ></textarea>
+              <div class="input-error" id="imageError" role="alert" hidden></div>
+              <div class="extracted-claims" id="extractedClaimsWrap" hidden>
+                <span class="sub-label" data-i18n="claimsFoundLabel">Main points found</span>
+                <ul id="extractedClaimsList" class="simple-list"></ul>
+              </div>
+              <div class="action-row-dual">
+                <button type="button" class="btn btn-light" id="reExtractBtn">
+                  <span class="icon-slot icon-sm" data-icon="refresh"></span>
+                  <span data-i18n="extractAgainBtn">Read Photo Again</span>
+                </button>
+                <button type="button" class="btn btn-primary" id="analyzeImageBtn">
+                  <span class="icon-slot" data-icon="search"></span>
+                  <span data-i18n="analyzePhotoBtn">Check This Text</span>
+                </button>
+              </div>
+            </div>
+            <p class="field-note" data-i18n="photoNote">Photos are not saved. Only the text inside the photo is read.</p>
+          </div>
+
+          <!-- TAB 3: SPEAK -->
+          <div class="tab-panel" id="panel-voice" role="tabpanel" aria-labelledby="tab-voice" hidden>
+            <div class="voice-top">
+              <div class="voice-lang-row">
+                <label for="voiceLanguage" class="field-label" data-i18n="voiceLangLabel">Language</label>
+                <select id="voiceLanguage" class="select-input">
+                  <option value="en-IN" data-i18n="voiceLangEnIn">English (India)</option>
+                  <option value="hi-IN" data-i18n="voiceLangHiIn">हिन्दी (भारत)</option>
+                  <option value="en-US" data-i18n="voiceLangEnUs">English (US)</option>
+                </select>
+              </div>
+
+              <button type="button" class="mic-btn" id="micToggleBtn" data-i18n-aria="voiceStartAria" aria-label="Start speaking" aria-pressed="false">
+                <span class="icon-slot icon-lg" id="micBtnIcon" data-icon="mic"></span>
+              </button>
+              <p class="voice-state-text" id="voiceStateText" data-i18n="voiceStartHint">Tap the mic and speak clearly</p>
+              <span class="voice-timer" id="voiceTimer">00:00</span>
+              <div class="voice-bars" id="voiceWaveform" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span>
+              </div>
+            </div>
+
+            <div class="voice-transcript-wrap">
+              <div class="label-row">
+                <label for="voiceTranscriptInput" class="field-label" data-i18n="voiceTranscriptLabel">What you spoke (you can edit it)</label>
+                <div class="utility-actions">
+                  <button type="button" class="btn btn-light btn-sm" id="retryVoiceBtn">
+                    <span class="icon-slot icon-sm" data-icon="refresh"></span>
+                    <span data-i18n="retryBtn">Speak Again</span>
+                  </button>
+                  <button type="button" class="btn btn-light btn-sm" id="clearVoiceBtn">
+                    <span class="icon-slot icon-sm" data-icon="trash"></span>
+                    <span data-i18n="clearBtn">Clear</span>
+                  </button>
+                </div>
+              </div>
+              <textarea
+                id="voiceTranscriptInput"
+                class="news-textarea textarea-compact"
+                rows="4"
+                maxlength="5000"
+                data-i18n-placeholder="voicePlaceholder"
+                placeholder="Your spoken words will appear here. You can also type them."
+              ></textarea>
+              <div class="input-error" id="voiceError" role="alert" hidden></div>
+              <button type="button" class="btn btn-primary btn-block btn-lg" id="analyzeVoiceBtn">
+                <span class="icon-slot" data-icon="search"></span>
+                <span data-i18n="analyzeVoiceBtn">Check Spoken News</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Simple Example Chips -->
+        <div class="samples-section">
+          <p class="samples-heading" data-i18n="samplesHeading">Try an example</p>
+          <div class="samples-row" id="samplesGrid"></div>
+        </div>
+
+        <!-- Simple Loading State (Magnifying Glass) -->
+        <div class="surface-box loading-box" id="scanningSection" hidden role="status" aria-live="polite">
+          <div class="loader-glass" aria-hidden="true">
+            <span class="icon-slot icon-xl" data-icon="search"></span>
+          </div>
+          <h2 class="loading-title" id="loadingStageTitle" data-i18n="loadingTitle">Checking your news...</h2>
+          <p class="loading-sub" data-i18n="loadingSub">Please wait a moment.</p>
+          <button type="button" class="btn btn-light btn-sm" id="cancelAnalysisBtn" data-i18n="cancelBtn">Cancel</button>
+        </div>
+
+        <!-- ================================================
+             SIMPLIFIED EVIDENCE-BASED RESULT VIEW
+             ================================================ -->
+        <section class="result-wrapper" id="resultsSection" hidden aria-label="Check result">
+          <!-- A. FINAL RESULT BANNER -->
+          <div class="verdict-banner" id="verdictBanner">
+            <div class="verdict-icon" id="verdictIconBox"></div>
+            <div class="verdict-text">
+              <h2 class="verdict-heading" id="verdictHeading">—</h2>
+              <p class="verdict-sub" id="verdictSummary"></p>
+            </div>
+          </div>
+
+          <!-- Separate Scam Warning Strip (shown offline when scam patterns detected) -->
+          <div class="scam-warning-strip" id="scamWarningBox" hidden>
+            <strong data-i18n="scamWarningTitle">Suspicious Request Warning</strong>
+            <p id="scamWarningText"></p>
+          </div>
+
+          <!-- Clarification Question Box (shown only when essential detail like city is missing) -->
+          <div class="clarification-box surface-box" id="clarificationBox" hidden>
+            <p class="clarify-question" id="clarificationQuestion"></p>
+            <div class="clarify-input-row">
+              <input type="text" id="clarificationInput" class="clarify-input" data-i18n-placeholder="clarifyPlaceholder" placeholder="Enter the missing detail (e.g. city name)..." />
+              <button type="button" class="btn btn-primary" id="clarificationSubmitBtn" data-i18n="clarifySubmitBtn">Check with this info</button>
+            </div>
+          </div>
+
+          <!-- Main Simple Body: Sources Checked + Actions + Optional Advice -->
+          <div class="result-simple-body surface-box">
+            <!-- REAL SOURCES CHECKED (Always visible directly below result!) -->
+            <div class="simple-section sources-primary-section">
+              <div class="detail-header-row">
+                <h3 class="simple-heading" data-i18n="sourcesCheckedHeading">Sources Checked</h3>
+              </div>
+              <p class="live-search-note" id="liveSearchNote" hidden></p>
+              <div class="source-chips-row" id="primarySourcesRow"></div>
+              <button type="button" class="btn btn-light btn-sm view-all-sources-btn" id="viewAllSourcesBtn" hidden></button>
+            </div>
+
+            <!-- Practical Recommendation (shown only when genuinely useful) -->
+            <div class="simple-section advice-section" id="adviceSection" hidden>
+              <p class="advice-text" id="recommendationText"></p>
+            </div>
+
+            <!-- Primary Actions -->
+            <div class="result-primary-actions">
+              <button type="button" class="btn btn-primary btn-lg" id="listenResultBtn">
+                <span class="icon-slot" id="listenResultIcon" data-icon="volume2"></span>
+                <span id="listenResultLabel" data-i18n="listenResultBtn">Listen to Result</span>
+              </button>
+              <button type="button" class="btn btn-outline btn-lg" id="retryOnlineBtn" hidden>
+                <span class="icon-slot icon-sm" data-icon="refresh"></span>
+                <span data-i18n="tryAgainBtn">Try Again</span>
+              </button>
+              <button type="button" class="btn btn-outline btn-lg" id="toggleDetailsBtn" aria-expanded="false" aria-controls="moreDetailsPanel">
+                <span id="toggleDetailsLabel" data-i18n="moreDetailsBtn">More Details</span>
+                <span class="icon-slot icon-sm" id="toggleDetailsIcon" data-icon="chevronDown"></span>
+              </button>
+              <button type="button" class="btn btn-light btn-lg" id="analyzeAnotherBtn">
+                <span class="icon-slot icon-sm" data-icon="refresh"></span>
+                <span data-i18n="checkAnotherBtn">Check Another News</span>
+              </button>
+            </div>
+
+            <!-- COLLAPSIBLE MORE DETAILS (collapsed by default) -->
+            <div class="more-details" id="moreDetailsPanel" hidden>
+              <!-- Meta strip -->
+              <div class="details-meta">
+                <span><strong data-i18n="categoryLabel">Category</strong>: <span id="resultCategory">—</span></span>
+                <span><strong data-i18n="checkedOnLabel">Checked on</strong>: <span id="resultTimestamp">—</span></span>
+                <span id="resultInputType">—</span>
+                <span id="resultAnalysisMode">—</span>
+                <span><strong data-i18n="reportIdLabel">Report ID</strong>: <span id="resultReportId">—</span></span>
+              </div>
+
+              <!-- Key Findings / Why bullets -->
+              <div class="detail-group">
+                <h4 data-i18n="whyHeading">Why?</h4>
+                <ul class="reason-list" id="whyBulletsList"></ul>
+              </div>
+
+              <!-- Evidence Breakdown -->
+              <div class="detail-group" id="supportingWrap" hidden>
+                <h4 data-i18n="supportingHeading">Supporting Evidence</h4>
+                <ul class="simple-list" id="supportingList"></ul>
+              </div>
+
+              <div class="detail-group" id="contradictingWrap" hidden>
+                <h4 data-i18n="contradictingHeading">Contradicting Evidence</h4>
+                <ul class="simple-list" id="contradictingList"></ul>
+              </div>
+
+              <div class="detail-group" id="unverifiedWrap" hidden>
+                <h4 data-i18n="unverifiedHeading">Could Not Confirm</h4>
+                <ul class="simple-list" id="unverifiedList"></ul>
+              </div>
+
+              <!-- Credibility Score -->
+              <div class="detail-group">
+                <div class="score-row">
+                  <h4 data-i18n="credibilityLabel">Credibility Score (estimate)</h4>
+                  <span class="score-number" id="detailScoreNumber">—</span>
+                </div>
+                <div class="simple-bar-track" id="detailScoreTrack">
+                  <div class="simple-bar-fill" id="detailScoreBar"></div>
+                </div>
+              </div>
+
+              <!-- Detailed Metrics -->
+              <div class="detail-group" id="detailedMetricsGroup">
+                <h4 data-i18n="detailedMetricsHeading">Detailed Check</h4>
+                <div class="detail-metrics-list" id="metricsGrid"></div>
+              </div>
+
+              <!-- Key Claims -->
+              <div class="detail-group" id="keyClaimsWrap" hidden>
+                <h4 data-i18n="keyClaimsHeading">Main Claims in This News</h4>
+                <ul class="simple-list" id="keyClaimsList"></ul>
+              </div>
+
+              <!-- Suspicious Text Highlighting -->
+              <div class="detail-group">
+                <div class="detail-header-row">
+                  <h4 data-i18n="highlightsHeading">Words to Watch Out For</h4>
+                  <div class="highlight-legend">
+                    <span class="legend-item"><i class="swatch swatch-high"></i><span data-i18n="legendHigh">High Risk</span></span>
+                    <span class="legend-item"><i class="swatch swatch-medium"></i><span data-i18n="legendMedium">Urgent / Hype</span></span>
+                    <span class="legend-item"><i class="swatch swatch-low"></i><span data-i18n="legendLow">Needs Checking</span></span>
+                  </div>
+                </div>
+                <div class="highlighted-text-box" id="highlightedTextBox"></div>
+                <div class="highlight-detail-panel" id="highlightDetailPanel" hidden>
+                  <div class="detail-panel-header">
+                    <span class="severity-chip" id="detailSeverityChip"></span>
+                    <strong id="detailCategory"></strong>
+                    <button type="button" class="icon-close-btn" id="closeDetailPanelBtn" aria-label="Close">
+                      <span class="icon-slot icon-sm" data-icon="x"></span>
+                    </button>
+                  </div>
+                  <p class="detail-quote" id="detailQuote"></p>
+                  <p class="detail-reason" id="detailReason"></p>
+                </div>
+              </div>
+
+              <!-- Detailed Source List -->
+              <div class="detail-group">
+                <div class="detail-header-row">
+                  <h4 data-i18n="sourcesHeading">Sources Checked</h4>
+                  <span class="source-badge" id="sourceStatusBadge"></span>
+                </div>
+                <p class="source-summary-note" id="sourceSummaryNote" hidden></p>
+                <div id="sourcesContainer"></div>
+              </div>
+
+              <!-- Download PDF & Copy -->
+              <div class="detail-actions">
+                <button type="button" class="btn btn-outline" id="downloadPdfBtn">
+                  <span class="icon-slot icon-sm" data-icon="download"></span>
+                  <span data-i18n="downloadPdfBtn">Download PDF</span>
+                </button>
+                <button type="button" class="btn btn-light" id="copyResultBtn">
+                  <span class="icon-slot icon-sm" data-icon="copy"></span>
+                  <span data-i18n="copyResultBtn">Copy Result</span>
+                </button>
+              </div>
+            </div>
+
+            <p class="disclaimer-note" data-i18n="disclaimerText">This is an automatic check. Please confirm important news from official sources before sharing.</p>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ================================================
+         VIEW 2: HOW IT WORKS (3 Simple Steps)
+         ================================================ -->
+    <section class="page-section" id="section-how-it-works" data-section="how-it-works" hidden>
+      <div class="container container-narrow">
+        <div class="page-header">
+          <h1 class="page-title" data-i18n="howTitle">How It Works</h1>
+          <p class="page-subtitle" data-i18n="howSubtitle">Checking news takes just 3 simple steps.</p>
+        </div>
+
+        <div class="steps-simple-list">
+          <div class="simple-step">
+            <div class="simple-step-icon">
+              <span class="icon-slot icon-lg" data-icon="fileText"></span>
+            </div>
+            <div>
+              <span class="step-tag">1</span>
+              <h2 data-i18n="step1Title">Enter your news</h2>
+              <p data-i18n="step1Desc">Type a message, upload a photo or speak out loud.</p>
+            </div>
+          </div>
+
+          <div class="simple-step">
+            <div class="simple-step-icon">
+              <span class="icon-slot icon-lg" data-icon="search"></span>
+            </div>
+            <div>
+              <span class="step-tag">2</span>
+              <h2 data-i18n="step2Title">We check the information</h2>
+              <p data-i18n="step2Desc">We look for warning signs and check trusted sources when available.</p>
+            </div>
+          </div>
+
+          <div class="simple-step">
+            <div class="simple-step-icon">
+              <span class="icon-slot icon-lg" data-icon="volume2"></span>
+            </div>
+            <div>
+              <span class="step-tag">3</span>
+              <h2 data-i18n="step3Title">Read or listen to the result</h2>
+              <p data-i18n="step3Desc">Get a clear answer and practical advice on what to do next.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================
+         VIEW 3: HISTORY (Clean List)
+         ================================================ -->
+    <section class="page-section" id="section-history" data-section="history" hidden>
+      <div class="container container-narrow">
+        <div class="page-header page-header-flex">
+          <div>
+            <h1 class="page-title" data-i18n="historyTitle">History</h1>
+            <p class="page-subtitle" data-i18n="historySubtitle">Your recent checks saved on this device.</p>
+          </div>
+          <button type="button" class="btn btn-light btn-sm btn-danger-text" id="clearAllHistoryBtn" disabled>
+            <span class="icon-slot icon-sm" data-icon="trash"></span>
+            <span data-i18n="clearAllBtn">Clear All</span>
+          </button>
+        </div>
+
+        <div class="history-search-row">
+          <div class="search-box">
+            <span class="icon-slot icon-sm" data-icon="search"></span>
+            <input type="text" id="historySearchInput" data-i18n-placeholder="searchPlaceholder" placeholder="Search past checks..." aria-label="Search history" />
+          </div>
+          <select id="historyVerdictFilter" class="select-input" aria-label="Filter by result">
+            <option value="all" data-i18n="filterAllResults">All results</option>
+            <option value="Likely Reliable" data-i18n="verdictReliable">Likely Reliable</option>
+            <option value="Potentially Misleading" data-i18n="verdictMisleading">Potentially Misleading</option>
+            <option value="Insufficient Evidence" data-i18n="verdictInsufficient">Insufficient Evidence</option>
+          </select>
+        </div>
+
+        <div id="historyList" class="history-list"></div>
+
+        <div class="empty-state" id="historyEmptyState" hidden>
+          <div class="empty-icon"><span class="icon-slot icon-lg" data-icon="history"></span></div>
+          <h3 id="historyEmptyTitle" data-i18n="historyEmptyTitle">No saved checks yet</h3>
+          <p id="historyEmptySubtitle" data-i18n="historyEmptySub">Check a news message and it will appear here.</p>
+          <button type="button" class="btn btn-primary" id="historyStartBtn" data-i18n="checkBtn">Check News</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================
+         VIEW 4: ABOUT PROJECT (Linked from Footer)
+         ================================================ -->
+    <section class="page-section" id="section-about" data-section="about" hidden>
+      <div class="container container-narrow">
+        <div class="page-header">
+          <h1 class="page-title" data-i18n="aboutTitle">About TruthLens</h1>
+          <p class="page-subtitle" data-i18n="aboutSubtitle">A simple tool to help everyone spot misleading news before believing or sharing it.</p>
+        </div>
+
+        <div class="surface-box about-box">
+          <h2 class="simple-heading" data-i18n="aboutGoalTitle">Why we built this</h2>
+          <ul class="reason-list">
+            <li data-i18n="aboutGoal1">Help ordinary people check WhatsApp forwards and news quickly.</li>
+            <li data-i18n="aboutGoal2">Give clear, simple answers in both English and Hindi.</li>
+            <li data-i18n="aboutGoal3">Allow users to speak claims and listen to results out loud.</li>
+            <li data-i18n="aboutGoal4">Encourage safe and responsible sharing.</li>
+          </ul>
+
+          <div class="about-divider"></div>
+
+          <h2 class="simple-heading" data-i18n="aboutTechTitle">How it is built</h2>
+          <p class="about-desc" data-i18n="aboutTechDesc">TruthLens uses HTML, CSS, Vanilla JavaScript, Node.js, Express, and the Google Gemini API (with a built-in rule-based backup check if the internet or API is unavailable). Past checks are saved only in your own browser. Photos are never stored.</p>
+
+          <button type="button" class="btn btn-outline" data-nav="home" data-i18n="aboutBackBtn">Back to Home</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container container-narrow footer-inner">
+      <div class="footer-left">
+        <span data-i18n="footerTagline">TruthLens • Simple news checking for everyone.</span>
+        <span class="footer-sub" data-i18n="footerDisclaimer">Always confirm important news before sharing.</span>
+      </div>
+      <button type="button" class="footer-link" data-nav="about" data-i18n="navAbout">About Project</button>
+    </div>
+  </footer>
+
+  <!-- Confirmation Modal -->
+  <div class="modal-backdrop" id="confirmModal" hidden role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle" aria-describedby="confirmModalDesc">
+    <div class="modal-card">
+      <h3 id="confirmModalTitle">Delete all history?</h3>
+      <p id="confirmModalDesc">This will remove all saved checks from this device.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-light" id="confirmCancelBtn" data-i18n="confirmCancel">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirmAcceptBtn" data-i18n="confirmOk">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Scripts -->
+  <script src="/js/icons.js"></script>
+  <script src="/js/i18n.js"></script>
+  <script src="/js/tts.js"></script>
+  <script src="/js/fallback.js"></script>
+  <script src="/js/highlighting.js"></script>
+  <script src="/js/history.js"></script>
+  <script src="/js/pdf.js"></script>
+  <script src="/js/image.js"></script>
+  <script src="/js/voice.js"></script>
+  <script src="/js/analysis.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

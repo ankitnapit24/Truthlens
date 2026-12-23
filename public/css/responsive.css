@@ -1,0 +1,129 @@
+/* ==========================================================
+   TruthLens — Mobile-First Responsive Layout
+   ========================================================== */
+
+@media (max-width: 720px) {
+  .container {
+    padding: 0 16px;
+  }
+
+  .mobile-menu-btn {
+    display: inline-flex;
+  }
+
+  .nav-links {
+    position: fixed;
+    top: var(--nav-height);
+    left: 0;
+    right: 0;
+    z-index: 150;
+    background: #FFFFFF;
+    border-bottom: 1px solid var(--border-strong);
+    box-shadow: 0 12px 24px rgba(15, 23, 42, 0.12);
+    flex-direction: column;
+    align-items: stretch;
+    padding: 12px 16px 16px;
+    gap: 6px;
+    display: none;
+  }
+
+  .nav-links.open {
+    display: flex;
+  }
+
+  .nav-link {
+    justify-content: space-between;
+    padding: 12px 16px;
+    min-height: 48px;
+    font-size: 1.05rem;
+  }
+
+  .main-content {
+    padding: 20px 0 40px;
+  }
+
+  .surface-box {
+    padding: 18px;
+  }
+
+  .input-mode-grid {
+    gap: 8px;
+  }
+
+  .mode-btn {
+    min-height: 82px;
+    padding: 12px 6px;
+    font-size: 0.92rem;
+  }
+
+  .action-row-dual {
+    grid-template-columns: 1fr;
+  }
+
+  .verdict-banner {
+    flex-direction: column;
+    text-align: center;
+    padding: 20px 18px;
+  }
+
+  .result-primary-actions {
+    flex-direction: column;
+  }
+
+  .result-primary-actions .btn {
+    width: 100%;
+    flex: none;
+  }
+
+  .detail-actions {
+    flex-direction: column;
+  }
+
+  .detail-actions .btn {
+    width: 100%;
+  }
+
+  .history-item {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .history-actions {
+    justify-content: flex-end;
+  }
+
+  .simple-step {
+    padding: 18px;
+    gap: 14px;
+  }
+
+  .simple-step-icon {
+    width: 50px;
+    height: 50px;
+  }
+
+  .footer-inner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 400px) {
+  .brand-name {
+    font-size: 1.12rem;
+  }
+
+  .lang-toggle-btn {
+    padding: 8px 10px;
+    font-size: 0.9rem;
+  }
+
+  .mode-btn {
+    font-size: 0.86rem;
+  }
+
+  .history-search-row {
+    flex-direction: column;
+  }
+}

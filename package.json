@@ -1,0 +1,28 @@
+{
+  "name": "truthlens",
+  "version": "1.0.0",
+  "description": "TruthLens — AI Fake News and Misinformation Detector (Node.js, Express, Vanilla JS, Google Gemini API)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": [
+    "fake-news-detector",
+    "misinformation",
+    "gemini-api",
+    "express",
+    "fact-checking"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "@google/genai": "^1.0.0",
+    "@tavily/core": "^1.1.0",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "multer": "^2.0.0"
+  }
+}
