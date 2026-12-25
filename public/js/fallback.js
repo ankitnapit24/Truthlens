@@ -4,7 +4,7 @@
    - Never pretends to verify facts or assigns a fake score.
    - Never marks calm/professional text as "Likely Reliable".
    - Default factual verdict: "Unable to Verify".
-   - Detects obvious scam/dangerous patterns separately.
+   - Detects obvious scam/dangerous patterns separately.  
    ========================================================== */
 
 window.TruthLensFallback = (function () {
