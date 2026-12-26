@@ -4,7 +4,7 @@ require('dotenv').config();
 
 const { GoogleGenAI } = require('@google/genai');
 
-const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
+const DEFAULT_MODEL = 'gemini-3.5-flash-lite'; 
 const FALLBACK_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.5-flash', 'gemini-flash-latest'];
 const DEFAULT_TIMEOUT_MS = 12000;
 
