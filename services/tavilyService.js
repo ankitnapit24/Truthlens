@@ -8,7 +8,7 @@ const DEFAULT_TIMEOUT_MS = 18000;
 
 let cachedClient = null;
 let cachedKey = null;
-
+     
 function getApiKey() {
   const key = (process.env.TAVILY_API_KEY || '').trim();
   if (!key || key === 'your_tavily_api_key_here' || key.length < 10) return null;
